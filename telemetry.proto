@@ -1,0 +1,52 @@
+syntax = "proto3";
+
+package telemetry;
+
+// The TelemetryBridge service defines the contract between the Gateway (Client)
+// and the Regional Server.
+service TelemetryBridge {
+  // Unary RPC: A simple "Fire and Forget" alert.
+  // In Node.js, this would be a simple async function call.
+  // In C++, gRPC generates a synchronous or asynchronous stub method.
+  rpc SendAlert(AlertRequest) returns (AlertResponse);
+
+  // Bidirectional Streaming RPC: Real-time sensor data exchange.
+  // This allows the client to push data and the server to push commands back.
+  // Node.js comparison: Think of this as a 'net.Socket' or a 'Socket.IO' stream,
+  // but with strict type safety and multiplexing built-in.
+  rpc StreamSensorData(stream SensorReading) returns (stream ServerCommand);
+}
+
+// Optimization Note: fixed32 vs int32
+// For IoT gateways (like LoRaWAN), payload size is critical.
+// - 'int32' uses Varint encoding. Small numbers take 1 byte, but large numbers 
+//   can take up to 5 bytes. It's great for counts (0, 1, 2...).
+// - 'fixed32' ALWAYS uses 4 bytes. It is more efficient if the values are 
+//   consistently large (e.g., memory addresses, specific sensor bitmasks)
+//   because it avoids the CPU overhead of Varint decoding. 
+//   Here, we use uint32 for simple IDs.
+
+message AlertRequest {
+  string device_id = 1;
+  string message = 2;
+  uint32 alert_level = 3; // 0: Info, 1: Warning, 2: Critical
+}
+
+message AlertResponse {
+  bool success = 1;
+  string timestamp = 2;
+}
+
+message SensorReading {
+  string device_id = 1;
+  float temperature = 2;
+  float humidity = 3;
+  // Using fixed32 for a raw sensor sequence ID to save Varint overhead
+  // when the gateway cycles through large sequence numbers.
+  fixed32 sequence_id = 4;
+}
+
+message ServerCommand {
+  string command = 1;
+  uint32 sampling_interval_ms = 2;
+}

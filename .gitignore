@@ -1,0 +1,29 @@
+# Build and Binary files
+build/
+bin/
+obj/
+*.exe
+*.o
+*.obj
+*.a
+*.lib
+*.so
+*.dll
+
+# Generated gRPC/Protobuf files (these are generated during build)
+*.pb.cc
+*.pb.h
+*.grpc.pb.cc
+*.grpc.pb.h
+
+# OS and IDE files
+.vscode/
+.idea/
+.vs/
+.DS_Store
+Thumbs.db
+
+# Agent/Temp files
+.gemini/
+/tmp/
+*.log
